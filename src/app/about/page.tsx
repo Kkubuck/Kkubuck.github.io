@@ -52,7 +52,13 @@ const PUBLICATIONS: Entry[] = [
       'Uncertainty-Guided Structural Routing and Consensus-Aware Re-Ranking for Open-Vocabulary Camouflaged Object Segmentation',
     summary: '마스크 분할과 범주 인식을 분리하고, 구조 사전 정보와 합의 기반 재순위화로 각각을 안정화합니다.',
     meta: 'ACCV · 2026 · 공동 제1저자',
-    links: [{ label: '코드', href: 'https://github.com/Kkubuck/IDS-SAM' }]
+    links: [
+      {
+        label: '논문',
+        href: 'https://openaccess.thecvf.com/content/ACCV2026/papers/Lee_Uncertainty-Guided_Structural_Routing_and_Consensus-Aware_Re-Ranking_for_Open-Vocabulary_Camouflaged_Object_ACCV_2026_paper.pdf'
+      },
+      { label: '코드', href: 'https://github.com/Kkubuck/IDS-SAM' }
+    ]
   },
   {
     title: 'Parcel-Based Crop Type Classification in UAV Imagery with SAM for Smallholder Farms',
