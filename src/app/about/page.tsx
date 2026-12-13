@@ -55,7 +55,7 @@ const PUBLICATIONS: Entry[] = [
     links: [
       {
         label: '논문',
-        href: 'https://openaccess.thecvf.com/content/ACCV2026/papers/Lee_Uncertainty-Guided_Structural_Routing_and_Consensus-Aware_Re-Ranking_for_Open-Vocabulary_Camouflaged_Object_ACCV_2026_paper.pdf'
+        href: 'https://openaccess.thecvf.com/content/ACCV2026/html/Lee_Uncertainty-Guided_Structural_Routing_and_Consensus-Aware_Re-Ranking_for_Open-Vocabulary_Camouflaged_Object_ACCV_2026_paper.html'
       },
       { label: '코드', href: 'https://github.com/Kkubuck/IDS-SAM' }
     ]
