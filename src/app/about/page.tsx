@@ -32,7 +32,7 @@ const PUBLICATIONS: Entry[] = [
   {
     title: 'SARR-Net: Sensor-Aware Relation Routing for Multispectral Camouflaged Object Detection',
     summary: '다중분광 영상의 파장 간 대비를 센서별 관계로 정리해 위장 객체의 전경과 경계를 복원합니다.',
-    meta: 'IEEE Transactions on Multimedia · 2026 · Early Access',
+    meta: 'IEEE Transactions on Multimedia · 2026',
     links: [
       { label: '논문', href: 'https://doi.org/10.1109/TMM.2026.3755543' },
       { label: '코드', href: 'https://github.com/Kkubuck/SARR-Net' }
