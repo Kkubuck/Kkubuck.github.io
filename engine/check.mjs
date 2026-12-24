@@ -44,6 +44,7 @@ for (const page of pages) {
     const attrs = Object.fromEntries([...list.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map((m) => [m[1], m[2] ?? '']));
     if (tag === 'img') for (const a of ['alt', 'width', 'height', 'src']) if (!(a in attrs)) fail(page, `<img src="${attrs.src}"> without ${a}`);
     if (tag === 'button' && attrs.type !== 'button') fail(page, 'button without type="button"');
+    if (tag === 'meta' && attrs.content?.startsWith(`${SITE_URL}/`)) local(page, attrs.content.slice(SITE_URL.length));
     for (const key of ['href', 'src']) {
       const url = attrs[key];
       if (url === undefined) continue;
@@ -55,6 +56,8 @@ for (const page of pages) {
   }
   for (const [, url] of decode(source).matchAll(/["(](\/[\w./~-]*a\/[\w.-]+)[")]/g)) local(page, url);
 }
+
+for (const { src } of JSON.parse(text('site.webmanifest')).icons) local('site.webmanifest', src);
 
 const scripts = names.filter((n) => n.endsWith('.js'));
 for (const name of scripts) {

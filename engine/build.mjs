@@ -42,7 +42,6 @@ async function buildAssets(files) {
   for (const file of await walk(dir)) {
     const name = posix(path.relative(dir, file));
     const data = await fs.readFile(file);
-    if (name.startsWith('root/')) { files.set(name.slice(5), data); continue; }
     const ext = path.extname(name);
     const target = `a/${path.basename(name, ext)}.${hash(data)}${ext}`;
     map.set(name, `${BASE_PATH}/${target}`);

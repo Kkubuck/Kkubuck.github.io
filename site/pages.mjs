@@ -111,12 +111,13 @@ ${robots ? html`<meta name="robots" content="${robots}">` : html`<link rel="cano
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${site}${base}/og-card.png">
+<meta property="og:image" content="${site}${asset('icon/card.png')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The letters js beside a figurine drawn with dots">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${base}/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${base}/apple-touch-icon.png">
+<link rel="icon" href="${asset('icon/favicon.svg')}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${asset('icon/apple-touch-icon.png')}">
 <link rel="manifest" href="${base}/site.webmanifest">
 <link rel="preload" href="${asset('font/sans.woff2')}" as="font" type="font/woff2" crossorigin>
 <script>(function(r){r.classList.add('js');try{['theme','motion'].forEach(function(n){var v=localStorage.getItem(n);if(v)r.dataset[n]=v})}catch(e){}})(document.documentElement)</script>
@@ -212,6 +213,6 @@ export async function pages(tools) {
     ...Object.entries(MOVED).map(([from, to]) => ({ path: `${from}/index.html`, body: text(moved(tools, to)) })),
     { path: 'robots.txt', body: `User-agent: *\nAllow: /\n\nSitemap: ${site}${base}/sitemap.xml\n` },
     { path: 'sitemap.xml', body: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site}${base}/</loc></url></urlset>\n` },
-    { path: 'site.webmanifest', body: JSON.stringify({ name: profile.name, short_name: profile.name, lang: 'en', start_url: './', scope: './', display: 'browser', background_color: '#ffffff', theme_color: '#ffffff', icons: [192, 512].map((s) => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })) }) },
+    { path: 'site.webmanifest', body: JSON.stringify({ name: profile.name, short_name: profile.name, lang: 'en', start_url: './', scope: './', display: 'browser', background_color: '#ffffff', theme_color: '#ffffff', icons: [192, 512].map((s) => ({ src: tools.asset(`icon/icon-${s}.png`), sizes: `${s}x${s}`, type: 'image/png' })) }) },
   ];
 }

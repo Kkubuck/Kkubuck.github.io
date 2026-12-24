@@ -26,13 +26,15 @@ site/client/<name>.js mount(figure): the interaction of one figure
 site/client/runtime.js shared: theme and motion settings, visibility, animation loop, numbered buttons
 site/css/1..4         base, page, plates, media queries; joined in this order and written into the page
 site/data/*.json      contours (SVG paths) and the drawn scene
-site/assets/          copied to out/a/ with a content hash; assets/root/ goes to the root of the site
+site/assets/          copied to out/a/ with a content hash, icons and the link preview card included
 engine/html.mjs       html`...` escapes every value; raw() marks trusted markup; <template data-verbatim> keeps its line breaks
 engine/build.mjs      assets -> client modules -> styles -> pages
 engine/serve.mjs      development server
 engine/webp.mjs       pixel size of a WebP file, read from its header
 engine/check.mjs      the checks
 ```
+
+The hash in the name matters outside the browser too: chat apps and tabs keep a picture as long as its address stays the same.
 
 Templates get `tools = { asset, client, styles, site, base }`. `asset('img/x.webp')` returns the hashed address and `asset.size('img/x.webp')` the pixel size. Client modules and styles refer to assets as `asset:img/x.webp`. An unknown name stops the build.
 
