@@ -22,6 +22,12 @@ SOFTWARE.
 
 ---
 
-The license above covers the site's source code only. The posts in content/
-and the files in public/assets/ are not licensed under it; all rights to them
-remain with their authors.
+The license above covers the source code only (engine/, site/ without
+site/assets/, and the configuration files).
+
+- The texts in content/ belong to Jisang Lee.
+- The pictures and models in site/assets/ come from published papers and public
+  datasets and keep their own terms. They are listed in content/credits.js and
+  at the end of the page.
+- site/assets/font/sans.woff2 is a subset of Pretendard under the SIL Open Font
+  License 1.1. See site/OFL.txt.

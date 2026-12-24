@@ -1,0 +1,73 @@
+.plate { position: relative; min-width: 0; }
+.stage { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--wash); touch-action: pan-y; }
+.stage img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); user-select: none; -webkit-user-drag: none; }
+.stage canvas { width: 100%; height: 100%; outline-offset: -2px; }
+figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 9px; font-size: 12px; line-height: 1.5; color: var(--faint); }
+.picks { display: inline-flex; gap: 2px; margin-right: -6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.picks button { position: relative; padding: 0 6px; color: var(--faint); transition: color .2s; }
+.picks button:hover, .picks button[aria-pressed='true'] { color: var(--ink); }
+.picks button::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -3px; height: 1px; background: var(--ink); transform: scaleX(0); transition: transform .4s var(--ease); }
+.picks button[aria-pressed='true']::after { transform: none; }
+html:not(.js) .picks { display: none; }
+.tag { position: absolute; padding: 3.5px 6px 4px; font-size: 11.5px; line-height: 1; font-weight: 500; letter-spacing: 0; background: #fff; color: #0c0c0c; pointer-events: none; white-space: nowrap; }
+
+/* contour of the predicted mask, then the label, then colour inside the contour */
+.scene { position: absolute; inset: 0; opacity: 0; transition: opacity .9s; pointer-events: none; }
+.scene.on { opacity: 1; }
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene .edge { fill: none; stroke: #fff; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scene .tag { transform: translate(5px, calc(-100% - 5px)); }
+.js .scene .edge { stroke-dasharray: 1.002; stroke-dashoffset: 1.002; }
+.js .scene .tag, .js .scene .lit { opacity: 0; }
+.js .scene.drawn .edge { stroke-dashoffset: 0; transition: stroke-dashoffset 1.9s cubic-bezier(.45, .05, .25, 1); }
+.js .scene.drawn .tag { opacity: 1; transition: opacity .6s 1.4s; }
+.js .scene.drawn .lit { opacity: 1; transition: opacity 1.4s 2s; }
+
+/* standing sheets: --s is the chosen one, --i the own place, --x keeps the group inside the column, --w is the column width */
+.stage.layers { --w: calc((min(100vw, 1368px) - 408px) * .635); aspect-ratio: 2.06; background: none; perspective: calc(var(--w) * 2.46); overflow: visible; }
+.sheets { position: absolute; left: 26.5%; top: 50%; width: 47%; aspect-ratio: 1; margin-top: -23.5%; transform-style: preserve-3d; transition: transform calc(.8s * var(--move)) var(--ease); }
+.sheet {
+  --d: calc(var(--i) - var(--s)); --far: min(1, max(var(--d), -1 * var(--d))); --side: clamp(-1, var(--d), 1);
+  position: absolute; inset: 0; cursor: pointer; transition: transform calc(.9s * var(--move)) var(--ease);
+  transform: translateX(calc(var(--x) + var(--side) * 47% + min(var(--side), 0) * 13% + var(--d) * 15%)) translateZ(calc(var(--far) * var(--w) * -.1475)) rotateY(calc(var(--far) * -62deg));
+}
+.sheet::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--edge); }
+.stages { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.stages button { color: var(--faint); transition: color .2s; }
+.stages button[aria-pressed='true'], .stages button:hover { color: var(--ink); }
+
+/* two images and a bar */
+.split { position: absolute; inset: 0; opacity: 0; visibility: hidden; cursor: ew-resize; transition: opacity .6s, visibility .6s; outline: 0; }
+.split.on { opacity: 1; visibility: visible; }
+.split:focus-visible::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px #0c0c0c, inset 0 0 0 4px #fff; }
+.split > img, .over { position: absolute; inset: 0; }
+.over { clip-path: inset(0 0 0 var(--x)); }
+.over svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.over path { fill: none; stroke: #fff; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.bar { position: absolute; top: 0; bottom: 0; left: var(--x); width: 1px; margin-left: -.5px; background: #fff; }
+.bar::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #fff; }
+.over img { filter: grayscale(1) contrast(1.7); }
+.radar .over img { filter: grayscale(1); }
+.split .tag { top: 12px; transition: opacity .25s; }
+.split .l { left: 12px; }
+.split .r { right: 12px; }
+
+/* parcels */
+.stage.parcels svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage.parcels path { fill: rgb(255 255 255 / 0); stroke: #fff; stroke-width: 1.4; vector-effect: non-scaling-stroke; transition: fill .35s; }
+.stage.parcels path:hover { fill: rgb(255 255 255 / .28); }
+.js .stage.parcels path { stroke-dasharray: 1.002; stroke-dashoffset: 1.002; }
+.js .stage.parcels.drawn path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.45, .05, .25, 1) calc(var(--i) * 70ms), fill .35s; }
+
+/* canvases, and the still pictures that can replace them */
+.stage.figurine img, .stage.table img, .stage.ridges img { filter: invert(var(--flip)); }
+.stage.figurine, .stage.table, .stage.ridges, .stage.dots { background: none; }
+.figurine canvas, .table canvas { cursor: grab; }
+.figurine canvas:active, .table canvas:active { cursor: grabbing; }
+.ridges canvas { cursor: crosshair; }
+.stage.table, .link { overflow: visible; }                                 /* names may rise above the frame */
+.link { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.link path { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.link circle { fill: var(--ink); }
+.link text { font-size: 12px; font-weight: 600; fill: var(--faint); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.link text.on { fill: var(--ink); }

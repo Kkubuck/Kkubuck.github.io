@@ -3,8 +3,7 @@ name: Build and Deploy
 on:
   push:
     branches: [main]
-  # Pull requests run the same verification without publishing, so a change can
-  # be checked before it reaches the live site.
+  # Pull requests run the same checks without publishing.
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,31 +24,26 @@ jobs:
     permissions:
       contents: read
       pages: read # configure-pages reads the site's URL
-    env:
-      NEXT_TELEMETRY_DISABLED: 1
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
+      # The site has no packages to install; Node.js alone builds it.
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
-      # Only for a deploy: the site's real origin and base path go into the
-      # build. Pull requests build with the defaults (https://kkubuck.github.io, no base path).
+      # Only for a deploy: the real origin and base path of the site.
+      # Pull requests build with the defaults of engine/config.mjs.
       - name: Configure Pages
         id: pages
         if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v6
 
-      - name: Type-check, build, and verify
+      - name: Build and check
         run: npm run verify
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
@@ -65,8 +59,8 @@ jobs:
 
   deploy:
     needs: build
-    # Only main publishes. Pull requests (refs/pull/…) and manual runs on other
-    # branches stop after the build job.
+    # Only main publishes. Pull requests and manual runs on other branches stop
+    # after the build job.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

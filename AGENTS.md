@@ -1,133 +1,71 @@
 # AGENTS.md
 
-Guide for coding agents and developers working on this repository: the source of <https://kkubuck.github.io>, a Korean computer-vision blog (research and study notes) by 이지상 (Jisang Lee, GitHub `Kkubuck`). It is a Next.js 16 App Router site exported as static HTML and deployed to GitHub Pages by GitHub Actions.
-
-Read [DESIGN.md](DESIGN.md) before touching anything visual. The owner-facing guide (writing posts, deploying) is [README.md](README.md), in Korean.
+Guide for coding agents and developers. This repository is the source of <https://kkubuck.github.io>, the one-page site of Jisang Lee (GitHub `Kkubuck`). The guide for the owner is [README.md](README.md), in Korean.
 
 ## Commands
 
-Node 24 (`.nvmrc`) and npm. Dependencies are pinned to exact versions; install with `npm ci`.
+Node 22 or newer. There are no dependencies and there is nothing to install.
 
 | command | what it does |
 |---|---|
-| `npm run dev` | dev server on <http://localhost:3000>; posts are re-read on every request |
-| `npm run build` | `next build` (static export to `out/`) → `scripts/prune-export.mjs` (drops soft-404 copies of the not-found page) → `scripts/create-legacy-redirects.mjs` (redirect stubs from `src/data/redirects.json`) |
-| `npm run verify` | `build`, then `scripts/verify-build.mjs` over `out/`. This is exactly what CI runs before deploying |
-| `npm run typecheck` | `next typegen && tsc --noEmit` |
-| `node scripts/parity-check.mjs ../Kkubuck.github.io-main/dist` | compares `out/` with the old Astro build (also `OLD_DIST=… npm run parity`) |
-| `npm run package` | zips the git-tracked files to `../<folder>-source.zip` (refuses secret-shaped names) |
-| `npm run clean` | removes `.next/` and `out/` |
+| `npm run dev` | builds, serves `out/` on <http://localhost:4173>, rebuilds on change and reloads the open pages |
+| `npm run build` | writes `out/` (only files that changed) |
+| `npm run check` | checks `out/`: links, fragments, ids, images, modules, unused files, third-party requests, sizes |
+| `npm run verify` | `build`, then `check`; CI runs exactly this before a deployment |
 
-`next.config.ts` sets `agentRules: false` so `next dev` never writes its own AGENTS.md or CLAUDE.md over these.
+`SITE_URL` and `BASE_PATH` override the address in `engine/config.mjs`.
 
-## Architecture map
+## Map
 
 ```
-content/posts/<slug>.md        posts; the file name is the URL (/posts/<slug>/)
-public/                        static files copied to out/ as is (images under assets/img/, icons, og card,
-                               frozen legacy files kept because live URLs point at them)
-src/
-  app/                         routes (all static: force-static, dynamicParams = false)
-    layout.tsx                 <html>, theme head script, masthead + dock, <main>, footer, ⌘K dialog,
-                               GlassLightProvider (the page's single light), IntentPrefetch
-    (lists)/layout.tsx         shared by / and /category/<id>/: renders SegmentedNav, so the lens
-                               persists across client navigations and animates between routes
-    (lists)/page.tsx           home: the full list grouped by year
-    (lists)/category/[category]/   one page per CATEGORIES entry
-    posts/[slug]/page.tsx      post: PostHeader, summary (PaperCard + Takeaways), prose, tags,
-                               SeriesBox, Pager, Toc, CodeCopy
-    series/[series]/  tags/  tags/[tag]/  about/  not-found.tsx (→ out/404.html)
-    rss.xml/  search.json/  sitemap.xml/  sitemap-0.xml/  sitemap-index.xml/  robots.ts
-  components/
-    Header.tsx, Footer.tsx, SiteNav.tsx, shell/Dock.tsx      masthead wordmark and the glass dock
-    list/SegmentedNav.tsx      category control: real links + the glass lens (springs, scrub, keyboard)
-    PostList.tsx, PostItem.tsx year groups and rows (one secondary label per row)
-    PostHeader.tsx, PaperCard.tsx, Takeaways.tsx, SeriesBox.tsx, Pager.tsx
-    Toc.tsx, overlays/TocPill.tsx, overlays/useActiveHeading.ts   TOC rail (≥ 1180px) and pill + sheet
-    SearchDialog.tsx           ⌘K: native <dialog>, lazy /search.json, IME guard
-    ThemeToggle.tsx, CodeCopy.tsx, IntentPrefetch.tsx, icons.tsx
-    glass/                     the light model: store.ts (one light, one rAF loop), rim.ts (light → 4 CSS
-                               vars), spring.ts, refraction.ts (SVG displacement maps, Chromium gate),
-                               Glass.tsx (<Glass>, useGlass, GlassLayers, the variant list),
-                               GlassLightProvider.tsx
-  lib/
-    site.ts                    SITE (name, author, links), NAV, CATEGORIES, SERIES
-    posts.ts                   reads content/posts, validates front matter (zod), sorting, grouping,
-                               tags, search index, dates (Asia/Seoul)
-    markdown.ts                remark → rehype → Shiki → rehype-plugins.ts → HTML + headings
-    rehype-plugins.ts          figure/figcaption, heading ids, link rewriting, code/table wrappers,
-                               keep-parens, image sizes
-    smart-punctuation.ts       “” ’ … – —, matching the old Astro output
-    glue.ts, keep-parens.tsx, typography.ts   Korean line-break fixes and display titles (U+2011)
-    paths.ts                   BASE_PATH, SITE_URL, withBase(), absoluteUrl(), routes, tagSlug()
-    metadata.ts                pageMetadata(): title, canonical, og/twitter, RSS alternate
-    theme.ts                   no-flash head script; localStorage['theme']; sets html.js
-    code-theme.ts              the Shiki theme as CSS variables (light/dark switch in CSS)
-    chrome-events.ts           window events between the dock and the overlays (open search, theme)
-    sitemap.ts, image-size.ts
-  data/
-    redirects.json             old path → new path (every legacy URL)
-    live-urls.txt              every URL the live site served before the rebuild; verify fails if one 404s
-    feed-guids.json            RSS guids of posts published before the move to /posts/<slug>/
-  styles/                      base, glass, shell, list, pages, overlays, reading (inside @layer)
-  app/globals.css              tokens: Tailwind @theme scale, light/dark colours, glass material
-scripts/                       site-config.mjs (BASE_PATH/SITE_URL validation, shared), prune-export,
-                               create-legacy-redirects, verify-build, parity-check, package-source
-.github/workflows/deploy.yml   npm ci → npm run verify → upload out/ (include-hidden-files) → deploy-pages
+content/*.js          all texts and numbers, plain data
+site/pages.mjs        pages(tools) -> [{ path, body }]: home, 404, redirect stubs, robots, sitemap, manifest
+site/plates.mjs       markup of the figures, one function per name; complete without JavaScript
+site/client/main.js   loads a figure module just before it scrolls into view; section index, theme, motion, BibTeX, filter
+site/client/<name>.js mount(figure): the interaction of one figure
+site/client/runtime.js shared: theme and motion settings, visibility, animation loop, numbered buttons
+site/css/1..4         base, page, plates, media queries; joined in this order and written into the page
+site/data/*.json      contours (SVG paths) and the drawn scene
+site/assets/          copied to out/a/ with a content hash; assets/root/ goes to the root of the site
+engine/html.mjs       html`...` escapes every value; raw() marks trusted markup; <template data-verbatim> keeps its line breaks
+engine/build.mjs      assets -> client modules -> styles -> pages
+engine/serve.mjs      development server
+engine/webp.mjs       pixel size of a WebP file, read from its header
+engine/check.mjs      the checks
 ```
 
-Server components render everything; client components are only the interactive chrome (`'use client'` in Dock, SiteNav, SegmentedNav, SearchDialog, Toc, TocPill, ThemeToggle, CodeCopy, IntentPrefetch, glass/*). Posts are fully rendered HTML at build time.
+Templates get `tools = { asset, client, styles, site, base }`. `asset('img/x.webp')` returns the hashed address and `asset.size('img/x.webp')` the pixel size. Client modules and styles refer to assets as `asset:img/x.webp`. An unknown name stops the build.
 
-## Invariants
+## Figures
 
-Every change must keep these true. Check them before you call a change done.
+| name | file | what it is |
+|---|---|---|
+| `find` | `find.js` | predicted contour, class label, then colour inside the contour |
+| `layers` | `layers.js` | stages of a model as standing sheets, CSS 3D |
+| `phase`, `radar` | `split.js` | two images and a bar; a real slider for the keyboard |
+| `parcels` | `parcels.js` | parcels drawn over the photo |
+| `figurine` | `figurine.js`, `stipple.js`, `orbit.js` | surfels drawn as dots whose area follows the tone, WebGL2 |
+| `table` | `table.js`, `stipple.js`, `orbit.js` | drawn scene; lines from people to their cups |
+| `ridges` | `ridges.js` | fingerprint grown from noise by an oriented filter, WebGL2 |
+| `dots` | `dots.js` | page not found: visible only while it moves, follows the pointer |
+| `picture` | none | one plain image |
 
-1. **`npm run verify` passes.** It checks pages, links and anchors, unrendered Markdown, highlighted code, redirects, every URL in `live-urls.txt`, soft 404s, head tags (one h1, canonical, description, lang), RSS, sitemaps, search.json and the manifest.
-2. **Parity passes**: `node scripts/parity-check.mjs ../Kkubuck.github.io-main/dist` ends with "No unexpected differences." It guards the migration from the old Astro build (which lives outside this repo; if it is not on disk, say so instead of skipping silently). When markup changes on purpose, add an entry to `INTENTIONAL` (or `CORRECTIONS` for a bug fixed on purpose) with the reason. Never weaken a comparison or widen a wildcard to make a difference disappear. New posts added after the migration legitimately show up as differences on list pages and feeds; content changes are judged by verify.
-3. **No intro copy on home.** Wordmark (`Kkubuck` + small `Blog`), dock, category control, list. Category descriptions are metadata and screen-reader text only.
-4. **Glass budget.** Only the five `GlassVariant`s are glass: `dock`, `lens`, `sheet` (⌘K), `pill` and `tocsheet` (TOC below 1180px). Content is never glass.
-5. **Monochrome.** No accent colour. Links are ink with a `--line-2` hairline underline; focus is a 2px ink ring; search matches are weight and underline. Colour exists only in code tokens.
-6. **No WebGL** (no three.js, no canvas effects) and no animation library; the springs are `src/components/glass/spring.ts`.
-7. **The light loop stays cheap.** One rAF loop, idle when settled and when the page is hidden; read all rects, then write; at most four custom properties (`--ga --gx --gy --gn`) per element per frame; no layout-affecting writes; transforms only for motion; ≤ 0.5ms JS per frame for all glass (measure with `?perf`). Refraction only behind the Chromium-desktop gate in `refraction.ts`.
-8. **Works without JS.** Posts render completely; category tabs are links; search and theme controls are hidden unless `html.js` is set. The static CSS rim is the key-light rim.
-9. **URLs never break.** Never delete a line from `live-urls.txt`; add a redirect or keep the file. Never change an existing post's slug without a redirect. Never change an existing RSS guid (`feed-guids.json`). `/assets/files/CV_jisanglee.pdf` stays removed on purpose (it showed a GPA and wrong details); `/cv/` redirects to `/about/`.
-10. **Base path safety.** Route paths go through `routes.*` with `next/link`; raw `<a>`, `fetch()`, assets and metadata use `withBase()` / `absoluteUrl()`. Never hard-code `"/..."` in a raw href. Verify builds must also pass with `BASE_PATH=/repo`.
-11. **Static export only.** No middleware, rewrites, headers, server actions, runtime data or image optimisation. Every dynamic route has `generateStaticParams` and `dynamicParams = false`; route handlers are `force-static`.
-12. **Display titles** (post h1, list rows, paper card, pager, series box, about publications) use `typesetTitle()`; `<title>`, metadata, RSS and search keep the original text.
-13. **Budget.** Our own client JS ≤ ~30 KB gzipped (excluding the Next/React runtime). No layout shift from fonts, images or glass hydration (images carry width/height from `rehypeImageSizes`).
-14. **No secrets in the repo.** `.env` is ignored; only `.env.example` is tracked.
+To add one: a function in `plates.mjs`, a module with `mount(figure)` in `site/client/`, one line in `main.js`.
 
-## How to
+Scenes that are not shown at first wait in a `<template>` (`later()` in `plates.mjs`) and the module takes them out just before they are due, so nothing in them is downloaded early.
 
-### Add a post
+The WebGL2 figures also carry a still picture, `site/assets/img/still-<name>.webp`, shown without JavaScript or WebGL2. It is black on white, and CSS inverts it in the dark theme. Take a new one when the figure changes.
 
-Create `content/posts/<slug>.md` (lowercase letters, digits, hyphens) with front matter validated by `postSchema` in `src/lib/posts.ts`; see README.md for every field. Required: `title`, `description`, `pubDate`, `category`. Images go under `public/assets/img/` and are referenced as `/assets/img/…`. Use only `##` and `###` headings (the post title is the page's only h1). Run `npm run verify`.
+## Rules
 
-### Add a category
-
-Add `{ id, label, description }` to `CATEGORIES` in `src/lib/site.ts`. That alone extends the front-matter enum, adds a tab (with count) to the segmented control in array order, and generates `/category/<id>/`. Check the rail at 390px: it scrolls with edge fades and must not clip. Parity will report the new tab and page; add an `INTENTIONAL` entry if so.
-
-### Add a series
-
-Add `{ id, label, short }` to `SERIES` in `src/lib/site.ts`. `short` is the name shown in a list row's narrow right column (inside `<abbr title={label}>`), so keep it to a few Korean syllables. Posts join with `series: <id>`; the series box lists them oldest first by `pubDate`. `/series/<id>/` is generated.
-
-### Rename a post or add a redirect
-
-Rename the file, then add `"/posts/<old-slug>/": "/posts/<new-slug>/"` to `src/data/redirects.json` and repoint any existing entries whose target was the old slug (verify fails on a redirect to a missing page). `feed-guids.json` is keyed by slug: rename the post's key to the new slug and keep its value, or, if it had no entry, add `"<new-slug>": "/posts/<old-slug>/"` so feed readers do not see the post as new. Redirect stubs are HTML pages (canonical + meta refresh + `location.replace`), because GitHub Pages cannot send 301s; a stub never overwrites a real page.
-
-### Change the about page, links or site metadata
-
-About content (bio, publications) is in `src/app/about/page.tsx`. Name, author, external links and the metadata description are `SITE` in `src/lib/site.ts`; the dock items are `NAV`.
-
-### Change the design safely
-
-1. Read DESIGN.md. Change tokens in `src/app/globals.css` in all three places (light `:root`, `[data-theme='dark']`, and the `prefers-color-scheme: dark` block for readers without JS). Keep text contrast ≥ 4.5:1.
-2. Put component styles in the owning file under `src/styles/`, inside the existing `@layer`. Tailwind runs with `source(none)`: utility classes are not generated from markup, so style with the CSS files and tokens.
-3. Glass: use `<Glass variant=…>` or `useGlass` + `<GlassLayers>`; never style `.glass` with `opacity`, `filter`, `mask` or `clip-path` (it becomes the backdrop root and the blur goes blank). Do not add a variant without the owner asking.
-4. Look at the result yourself: light and dark, 1440px and 390px, Chrome and Safari/WebKit (Firefox for the fallback), with `prefers-reduced-motion`, and with JS disabled for posts. Glass debug flags: `?light=x,y`, `?perf`, `?refract=0`, `?reduced`, `?slowmo=10`.
-5. If the markup changed, run parity and record intended differences deliberately. Then run `npm run verify`.
-6. Re-check the owner's rules in DESIGN.md: no intro copy, monochrome, no AI tells, reflection visible at rest in light mode.
-
-### Deploy
-
-Push to `main` of `Kkubuck/Kkubuck.github.io`; `.github/workflows/deploy.yml` verifies and publishes (Settings → Pages → Source must be GitHub Actions). Pull requests run the same verification without publishing. Never push unless the owner asks.
+- Black, white and gray only. The single exception is the inside of the contour in `find`. Images are turned gray in CSS.
+- One font family, 11 to 15 px. No large type, no slogans, no cards, shadows or rounded boxes. Lines are 1 px.
+- A figure must be readable before its module loads.
+- `motion` in `runtime.js` is off when the system reduces motion, until the visitor presses the play button in the rail. When it is off, nothing moves or turns by itself; only short drawings that stay in place remain. In CSS, multiply the duration of a movement by `--move`.
+- Loops run only on screen and stop when nothing changes.
+- Everything interactive works with the keyboard and has a name. Text keeps a contrast of 4.5:1 in both themes.
+- No external requests: fonts, scripts and images come from this repository.
+- Numbers in `content/` come from the published papers and leaderboards. Do not change or add one without its source. Only published or accepted work is listed.
+- Every picture that is not our own is named in `content/credits.js` with its licence.
+- Plain English in short sentences. No quotation marks for emphasis, no exclamation marks.
+- Do not push unless the owner asks. A push to `main` is the deployment.
